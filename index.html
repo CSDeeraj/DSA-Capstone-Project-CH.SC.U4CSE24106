@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Warehouse Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-weight: 300;
+            margin-bottom: 1rem;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .menu-card, .display-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-card h2, .display-card h2 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eaeaea;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s, transform 0.2s;
+            margin-top: 0.5rem;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #2ecc71;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .btn-group button {
+            width: auto;
+        }
+        .btn-group input {
+            flex-grow: 1;
+        }
+
+        .heap-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 1rem;
+            padding-bottom: 20px;
+        }
+
+        .heap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 400px;
+        }
+
+        .heap-level {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 60px;
+            position: relative;
+            width: 100%;
+        }
+        
+        .heap-level.level-0 .heap-node { width: 180px; height: 180px; font-size: 1.2rem; }
+        .heap-level.level-1 .heap-node { width: 160px; height: 160px; font-size: 1.1rem; }
+        .heap-level.level-2 .heap-node { width: 140px; height: 140px; font-size: 1rem; }
+        .heap-level.level-3 .heap-node { width: 120px; height: 120px; font-size: 0.9rem; }
+        .heap-level.level-4 .heap-node { width: 100px; height: 100px; font-size: 0.8rem; }
+
+        .heap-node {
+            background: #f8f9fa;
+            border: 3px solid #3498db;
+            border-radius: 50%;
+            margin: 0 15px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            flex-shrink: 0;
+            text-align: center;
+        }
+        
+        .heap-node.moving {
+            transform: scale(1.1) translateY(-10px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+        }
+        
+        .heap-node.swapping {
+            background-color: #f1c40f;
+            border-color: #e67e22;
+        }
+
+        .heap-node:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .node-id {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1em;
+        }
+        .node-name { font-size: 0.8em; margin: 5px 0; }
+        .node-category { font-size: 0.7em; }
+        .node-export { font-size: 0.7em; color: #7f8c8d; }
+        .node-priority { font-weight: bold; font-size: 1.2em; color: #e74c3c; }
+
+        .empty-heap {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            margin-top: 50px;
+        }
+
+        .category-electronic { border-color: #3498db; background-color: #ebf5fb; }
+        .category-clothing { border-color: #9b59b6; background-color: #f4ecf7; }
+        .category-food { border-color: #f1c40f; background-color: #fef9e7; }
+        .category-furniture { border-color: #d35400; background-color: #fbeee6; }
+        .category-critical { border-color: #e74c3c; background-color: #ffebee; animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+        }
+
+        .category-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .category-filter-btn {
+            padding: 6px 12px;
+            border-radius: 15px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .category-filter-btn:hover { transform: translateY(-2px); }
+        .category-filter-btn.active { font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 4px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 1000;
+            transform: translateX(100%);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .success { background: #2ecc71; }
+        .error { background: #e74c3c; }
+
+        @media (max-width: 992px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .heap-node { margin: 0 5px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Warehouse Management System</h1>
+            <p class="subtitle">Priority-Based Inventory Optimization with Animated Binary Heap</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="menu-card">
+                <h2>Operations</h2>
+                
+                <div class="form-group">
+                    <label for="itemId">Item ID</label>
+                    <input type="number" id="itemId" placeholder="Enter item ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="itemName">Item Name</label>
+                    <input type="text" id="itemName" placeholder="Enter item name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="itemCategory">Category</label>
+                    <select id="itemCategory">
+                        <option value="electronic">Electronics</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="food">Food</option>
+                        <option value="furniture">Furniture</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="itemExportSpeed">Export Speed (days)</label>
+                    <input type="number" id="itemExportSpeed" placeholder="Enter export speed" min="1" max="30">
+                    <small>Lower values = faster export</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="itemPriority">Base Priority</label>
+                    <input type="number" id="itemPriority" placeholder="Enter priority" min="1">
+                </div>
+                
+                <button id="addItem" class="btn-success">Add Item</button>
+                
+                <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #ddd;">
+                
+                <div class="form-group">
+                    <label for="removeId">Remove by ID</label>
+                    <div class="btn-group">
+                        <input type="number" id="removeId" placeholder="Enter ID to remove">
+                        <button id="removeItemById" class="btn-danger">Remove</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="updateId">Update Priority (ID)</label>
+                    <input type="number" id="updateId" placeholder="Enter item ID">
+                </div>
+                
+                <div class="form-group">
+                    <label for="newPriority">New Priority</label>
+                    <input type="number" id="newPriority" placeholder="Enter new priority">
+                </div>
+                
+                <button id="updatePriority">Update Priority</button>
+
+                <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid #ddd;">
+                
+                <div class="btn-group">
+                    <button id="removeHighest" class="btn-danger">Remove Highest Priority</button>
+                    <button id="viewHighest">View Highest Priority</button>
+                </div>
+                <button id="clearAll" class="btn-danger">Clear All Items</button>
+            </div>
+            
+            <div class="display-card">
+                <h2>Binary Heap Visualization</h2>
+                
+                <div class="category-filter" id="categoryFilter">
+                    <button class="category-filter-btn active" data-category="all">All Categories</button>
+                    <button class="category-filter-btn" data-category="electronic">Electronics</button>
+                    <button class="category-filter-btn" data-category="clothing">Clothing</button>
+                    <button class="category-filter-btn" data-category="food">Food</button>
+                    <button class="category-filter-btn" data-category="furniture">Furniture</button>
+                    <button class="category-filter-btn" data-category="critical">Critical</button>
+                </div>
+                
+                <div class="heap-container">
+                    <div class="heap" id="heapVisualization">
+                        <div class="empty-heap">No items in the warehouse. Add some items to visualize the binary heap.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        class Item {
+            constructor(id, name, category, exportSpeed, basePriority) {
+                this.id = id;
+                this.name = name;
+                this.category = category;
+                this.exportSpeed = exportSpeed;
+                this.basePriority = basePriority;
+                this.priority = this.calculatePriority();
+            }
+
+            calculatePriority() {
+                let calculatedPriority = this.basePriority;
+                calculatedPriority += (30 - this.exportSpeed) * 0.5;
+
+                switch (this.category) {
+                    case "critical":
+                        calculatedPriority += 15;
+                        break;
+                    case "electronic":
+                        calculatedPriority += 5;
+                        break;
+                    case "food":
+                        calculatedPriority += 3;
+                        break;
+                }
+                
+                return Math.round(calculatedPriority);
+            }
+        }
+
+        class PriorityQueue {
+            constructor() {
+                this.items = [];
+                this.size = 0;
+                this.currentFilter = "all";
+            }
+
+            async push(newItem) {
+                if (this.size >= 100) {
+                    showNotification("Queue is full.", "error");
+                    return false;
+                }
+                
+                this.items.push(newItem);
+                this.size++;
+                
+                visualizeHeap();
+                await delay(200);
+
+                await this.heapifyUp(this.size - 1);
+                showNotification("Item added successfully.", "success");
+                return true;
+            }
+
+            async pop() {
+                if (this.size === 0) {
+                    showNotification("Queue is empty.", "error");
+                    return null;
+                }
+                
+                const topItem = this.items[0];
+                const lastItem = this.items.pop();
+                this.size--;
+
+                if (this.size > 0) {
+                    this.items[0] = lastItem;
+                    visualizeHeap();
+                    await delay(300);
+                    await this.heapifyDown(0);
+                } else {
+                    visualizeHeap();
+                }
+
+                return topItem;
+            }
+
+            peek() {
+                if (this.size === 0) {
+                    showNotification("Queue is empty.", "error");
+                    return null;
+                }
+                return this.items[0];
+            }
+
+            async heapifyUp(index) {
+                if (index === 0) return;
+                
+                const parentIndex = Math.floor((index - 1) / 2);
+                
+                const currentId = this.items[index].id;
+                const parentId = this.items[parentIndex].id;
+
+                await animateNode(currentId, 'moving');
+                await animateNode(parentId, 'moving');
+                await delay(500);
+
+                if (this.items[index].priority > this.items[parentIndex].priority) {
+                    [this.items[index], this.items[parentIndex]] = [this.items[parentIndex], this.items[index]];
+                    visualizeHeap();
+                    await delay(500);
+                    await this.heapifyUp(parentIndex);
+                } else {
+                    await animateNode(currentId, 'moving');
+                    await animateNode(parentId, 'moving');
+                }
+            }
+
+            async heapifyDown(index) {
+                let left = 2 * index + 1;
+                let right = 2 * index + 2;
+                let largest = index;
+
+                if (left < this.size && this.items[left].priority > this.items[largest].priority) {
+                    largest = left;
+                }
+                
+                if (right < this.size && this.items[right].priority > this.items[largest].priority) {
+                    largest = right;
+                }
+
+                if (largest !== index) {
+                    const originalNodeId = this.items[index].id;
+                    const largestNodeId = this.items[largest].id;
+                    await animateNode(originalNodeId, 'swapping', 300);
+                    await animateNode(largestNodeId, 'swapping', 300);
+                    
+                    [this.items[index], this.items[largest]] = [this.items[largest], this.items[index]];
+                    visualizeHeap();
+                    await delay(500);
+                    await this.heapifyDown(largest);
+                }
+            }
+
+            async updateItemPriority(id, newPriority) {
+                const foundIndex = this.items.findIndex(item => item.id === id);
+                
+                if (foundIndex === -1) {
+                    showNotification("Item not found.", "error");
+                    return;
+                }
+                
+                const oldPriority = this.items[foundIndex].priority;
+                this.items[foundIndex].basePriority = newPriority;
+                this.items[foundIndex].priority = this.items[foundIndex].calculatePriority();
+                
+                visualizeHeap();
+                await delay(500);
+
+                if (this.items[foundIndex].priority > oldPriority) {
+                    await this.heapifyUp(foundIndex);
+                } else if (this.items[foundIndex].priority < oldPriority) {
+                    await this.heapifyDown(foundIndex);
+                }
+                
+                showNotification(`Priority of item ID ${id} updated to ${this.items[foundIndex].priority}.`, "success");
+            }
+
+            async deleteItemById(id) {
+                const foundIndex = this.items.findIndex(item => item.id === id);
+                
+                if (foundIndex === -1) {
+                    showNotification("Item not found.", "error");
+                    return false;
+                }
+
+                const nodeToDelete = document.querySelector(`.heap-node[data-id="${id}"]`);
+                if (nodeToDelete) {
+                    nodeToDelete.style.transform = 'scale(0.8)';
+                    nodeToDelete.style.opacity = '0';
+                    await delay(500);
+                }
+
+                this.items[foundIndex] = this.items[this.size - 1];
+                this.size--;
+                this.items.pop();
+                
+                visualizeHeap();
+                await delay(200);
+
+                if (this.size > 0) {
+                    this.heapifyDown(foundIndex);
+                    this.heapifyUp(foundIndex);
+                }
+                
+                showNotification(`Item with ID ${id} deleted.`, "success");
+                return true;
+            }
+
+            clearQueue() {
+                this.items = [];
+                this.size = 0;
+                showNotification("All items cleared.", "success");
+            }
+        }
+
+        const pq = new PriorityQueue();
+        const heapVisualization = document.getElementById('heapVisualization');
+        const notification = document.getElementById('notification');
+
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification show ${type}`;
+            setTimeout(() => {
+                notification.className = 'notification';
+            }, 3000);
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function animateNode(id, className, duration = 500) {
+            const node = document.querySelector(`.heap-node[data-id="${id}"]`);
+            if (node) {
+                node.classList.add(className);
+                await delay(duration);
+                node.classList.remove(className);
+            }
+        }
+        
+        function visualizeHeap() {
+            if (pq.items.length === 0) {
+                heapVisualization.innerHTML = '<div class="empty-heap">No items in the warehouse. Add some items to visualize the binary heap.</div>';
+                return;
+            }
+            
+            const filteredItems = pq.currentFilter === 'all' 
+                ? pq.items
+                : pq.items.filter(item => item.category === pq.currentFilter);
+
+            if (filteredItems.length === 0) {
+                heapVisualization.innerHTML = `<div class="empty-heap">No items found in category '${pq.currentFilter}'.</div>`;
+                return;
+            }
+            
+            heapVisualization.innerHTML = '';
+            
+            const levels = Math.floor(Math.log2(filteredItems.length)) + 1;
+            
+            const nodePositions = [];
+            let currentOffset = 0;
+            const levelSpacing = 160;
+
+            let nodeCounter = 0;
+            for (let level = 0; level < levels; level++) {
+                const levelDiv = document.createElement('div');
+                levelDiv.className = `heap-level level-${level}`;
+                
+                const startIndex = Math.pow(2, level) - 1;
+                const endIndex = Math.min(Math.pow(2, level + 1) - 1, filteredItems.length);
+                
+                for (let i = startIndex; i < endIndex; i++) {
+                    const item = filteredItems[i];
+                    const node = document.createElement('div');
+                    node.className = `heap-node category-${item.category}`;
+                    node.dataset.id = item.id;
+                    
+                    node.innerHTML = `
+                        <div class="node-id">ID: ${item.id}</div>
+                        <div class="node-name">${item.name}</div>
+                        <div class="node-category">${item.category.toUpperCase()}</div>
+                        <div class="node-export">Export: ${item.exportSpeed} days</div>
+                        <div class="node-priority">${item.priority}</div>
+                    `;
+                    
+                    levelDiv.appendChild(node);
+                    nodeCounter++;
+                }
+                
+                heapVisualization.appendChild(levelDiv);
+            }
+            
+            setTimeout(() => {
+                drawConnectors(filteredItems);
+            }, 50);
+        }
+        
+        function drawConnectors(items) {
+            const heapNodes = document.querySelectorAll('.heap-node');
+            const positions = Array.from(heapNodes).map(node => {
+                const rect = node.getBoundingClientRect();
+                return {
+                    left: rect.left + rect.width / 2,
+                    top: rect.top + rect.height / 2
+                };
+            });
+
+            for (let i = 1; i < items.length; i++) {
+                const parentIndex = Math.floor((i - 1) / 2);
+                const parentNode = heapNodes[parentIndex];
+                const childNode = heapNodes[i];
+                
+                if (parentNode && childNode) {
+                    const parentRect = parentNode.getBoundingClientRect();
+                    const childRect = childNode.getBoundingClientRect();
+                    
+                    const pX = parentRect.left + parentRect.width / 2;
+                    const pY = parentRect.bottom;
+                    const cX = childRect.left + childRect.width / 2;
+                    const cY = childRect.top;
+                    
+                    const angle = Math.atan2(cY - pY, cX - pX) * 180 / Math.PI;
+                    const distance = Math.sqrt(Math.pow(cX - pX, 2) + Math.pow(cY - pY, 2));
+
+                    const connector = document.createElement('div');
+                    connector.className = 'connector-line';
+                    connector.style.left = `${pX}px`;
+                    connector.style.top = `${pY}px`;
+                    connector.style.width = `${distance}px`;
+                    connector.style.transform = `rotate(${angle}deg)`;
+                    
+                    heapVisualization.appendChild(connector);
+                }
+            }
+        }
+
+        document.getElementById('addItem').addEventListener('click', async () => {
+            const id = parseInt(document.getElementById('itemId').value);
+            const name = document.getElementById('itemName').value;
+            const category = document.getElementById('itemCategory').value;
+            const exportSpeed = parseInt(document.getElementById('itemExportSpeed').value);
+            const basePriority = parseInt(document.getElementById('itemPriority').value);
+            
+            if (isNaN(id) || !name || !category || isNaN(exportSpeed) || isNaN(basePriority)) {
+                showNotification("Please fill all fields with valid values.", "error");
+                return;
+            }
+            
+            const newItem = new Item(id, name, category, exportSpeed, basePriority);
+            const success = await pq.push(newItem);
+            if (success) {
+                visualizeHeap();
+                document.getElementById('itemId').value = '';
+                document.getElementById('itemName').value = '';
+                document.getElementById('itemExportSpeed').value = '';
+                document.getElementById('itemPriority').value = '';
+            }
+        });
+
+        document.getElementById('removeHighest').addEventListener('click', async () => {
+            const item = await pq.pop();
+            if (item) {
+                showNotification(`Removed item: ${item.name} (Priority: ${item.priority})`, "success");
+                visualizeHeap();
+            }
+        });
+        
+        document.getElementById('removeItemById').addEventListener('click', async () => {
+            const id = parseInt(document.getElementById('removeId').value);
+            if (isNaN(id)) {
+                showNotification("Please enter a valid item ID.", "error");
+                return;
+            }
+            await pq.deleteItemById(id);
+            visualizeHeap();
+            document.getElementById('removeId').value = '';
+        });
+
+        document.getElementById('viewHighest').addEventListener('click', () => {
+            const item = pq.peek();
+            if (item) {
+                showNotification(`Highest priority item: ${item.name} (Priority: ${item.priority})`, "success");
+            }
+        });
+
+        document.getElementById('updatePriority').addEventListener('click', async () => {
+            const id = parseInt(document.getElementById('updateId').value);
+            const newPriority = parseInt(document.getElementById('newPriority').value);
+            
+            if (isNaN(id) || isNaN(newPriority)) {
+                showNotification("Please enter valid ID and priority values.", "error");
+                return;
+            }
+            
+            await pq.updateItemPriority(id, newPriority);
+            visualizeHeap();
+            
+            document.getElementById('updateId').value = '';
+            document.getElementById('newPriority').value = '';
+        });
+
+        document.getElementById('clearAll').addEventListener('click', () => {
+            if (confirm("Are you sure you want to clear all items?")) {
+                pq.clearQueue();
+                visualizeHeap();
+            }
+        });
+
+        document.querySelectorAll('.category-filter-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.category-filter-btn').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                pq.currentFilter = button.dataset.category;
+                visualizeHeap();
+            });
+        });
+
+        (async function addSampleData() {
+            const sampleItems = [
+                new Item(101, "Laptop", "electronic", 2, 8),
+                new Item(201, "T-Shirt", "clothing", 7, 3),
+                new Item(301, "Apples", "food", 2, 6),
+                new Item(401, "Desk", "furniture", 15, 5),
+                new Item(108, "Emergency Server", "critical", 1, 8),
+                new Item(104, "Monitor", "electronic", 3, 6),
+                new Item(202, "Jeans", "clothing", 10, 4),
+                new Item(302, "Milk", "food", 1, 7),
+            ];
+            
+            for (const item of sampleItems) {
+                await pq.push(item);
+            }
+            showNotification("Sample data loaded.", "success");
+        })();
+    </script>
+</body>
+</html>
